@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Tìm kiếm mặt hàng')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<div class="container mt-4">
+    <div class="row g-4">
+        <!-- Danh muc loai hang -->
+        <div class="col-lg-3">
+            <div class="khung p-0 overflow-hidden">
+                <div class="px-3 py-2 fw-bold border-bottom"><i class="bi bi-list-ul me-1"></i>Danh mục sản phẩm</div>
+                <div class="list-group list-group-flush ds-loai">
+                    <a th:href="@{/}" class="list-group-item list-group-item-action"
+                       th:classappend="${maLoaiHangChon == null and tuKhoa == null} ? 'active'">Tất cả mặt hàng</a>
+                    <a th:each="lh : ${dsLoaiHang}" th:href="@{/loai/{ma}(ma=${lh.maLoaiHang})}"
+                       class="list-group-item list-group-item-action"
+                       th:classappend="${lh.maLoaiHang == maLoaiHangChon} ? 'active'" th:text="${lh.tenLoaiHang}">Loại</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ket qua -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0 fw-bold" th:text="${tieuDe}">Tất cả mặt hàng</h5>
+                <span class="text-muted" th:text="${#lists.size(dsMatHang)} + ' sản phẩm'"></span>
+            </div>
+
+            <div th:if="${#lists.isEmpty(dsMatHang)}">
+                <div class="alert alert-warning">
+                    <i class="bi bi-emoji-frown me-1"></i>Không tìm thấy mặt hàng nào phù hợp với từ khóa của bạn.
+                </div>
+                <h6 class="fw-bold mt-4 mb-3">Có thể bạn quan tâm</h6>
+            </div>
+
+            <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3">
+                <div class="col" th:each="mh : ${#lists.isEmpty(dsMatHang) ? dsGoiY : dsMatHang}">
+                    <a class="text-decoration-none" th:href="@{/mat-hang/{ma}(ma=${mh.maMatHang})}">
+                        <div class="card the-mat-hang">
+                            <img th:src="${mh.hinhAnh} + '?v=2'" class="card-img-top" alt="">
+                            <div class="card-body p-2">
+                                <div class="ten" th:text="${mh.tenMatHang}">Tên</div>
+                                <div class="small text-muted" th:text="'ĐVT: ' + ${mh.donViTinh}"></div>
+                                <div class="d-flex justify-content-between align-items-center mt-1">
+                                    <span class="gia" th:text="${#numbers.formatDecimal(mh.giaBan, 0, 'POINT', 0, 'COMMA')} + 'đ'"></span>
+                                    <span class="badge bg-secondary" th:if="${mh.trangThai == 'Hết hàng'}">Tạm hết hàng</span>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:replace="~{fragments :: scripts}"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+.env
+#rác
+Thumbs.db
+.DS_Store
+#ide
+target/
+.idea/
+*.iml
+out/
+.vscode/
+
+#Log
+*.log

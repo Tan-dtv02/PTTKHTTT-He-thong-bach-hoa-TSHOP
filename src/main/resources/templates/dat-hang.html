@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Thông tin đặt hàng')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<div class="container mt-4">
+    <h4 class="fw-bold mb-3"><i class="bi bi-truck me-2"></i>Thông tin đặt hàng</h4>
+    <div class="alert alert-danger" th:if="${loi}"><i class="bi bi-exclamation-triangle me-1"></i><span th:text="${loi}"></span></div>
+
+    <form th:action="@{/dat-hang}" method="post">
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="khung mb-3">
+                    <h6 class="fw-bold mb-3">Thông tin người nhận</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Họ tên người nhận</label>
+                            <input class="form-control" th:value="${kh.hoTen}" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Số điện thoại</label>
+                            <input class="form-control" th:value="${kh.soDienThoai}" readonly>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Địa chỉ giao hàng <span class="text-danger">*</span></label>
+                            <textarea name="diaChi" class="form-control" rows="2" th:text="${diaChi}"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Ghi chú</label>
+                            <input name="ghiChu" class="form-control" placeholder="Ví dụ: giao giờ hành chính">
+                        </div>
+                    </div>
+                </div>
+                <div class="khung">
+                    <h6 class="fw-bold mb-3">Phương thức thanh toán</h6>
+                    <div class="form-check border rounded-3 p-3 ps-5">
+                        <input class="form-check-input" type="radio" name="phuongThucTT" value="COD" id="cod" checked>
+                        <label class="form-check-label" for="cod"><i class="bi bi-cash-coin me-1"></i>
+                            Thanh toán khi nhận hàng (COD)</label>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="khung">
+                    <h6 class="fw-bold mb-3">Đơn hàng (<span th:text="${#lists.size(dsChiTiet)}"></span> sản phẩm)</h6>
+                    <div class="d-flex align-items-center mb-2" th:each="ct : ${dsChiTiet}">
+                        <img th:src="${ct.matHang.hinhAnh} + '?v=2'" class="anh-nho me-2" alt="">
+                        <div class="flex-grow-1 small"><div th:text="${ct.matHang.tenMatHang}"></div>
+                            <div class="text-muted" th:text="'x ' + ${ct.soLuong}"></div></div>
+                        <div class="small fw-semibold" th:text="${#numbers.formatDecimal(ct.tinhThanhTien(), 0, 'POINT', 0, 'COMMA')} + 'đ'"></div>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between"><span>Phí giao hàng</span><span class="text-success">Miễn phí</span></div>
+                    <div class="d-flex justify-content-between fs-5 mt-2 mb-3"><b>Tổng thanh toán</b>
+                        <b class="gia" th:text="${#numbers.formatDecimal(tongTien, 0, 'POINT', 0, 'COMMA')} + 'đ'"></b></div>
+                    <button type="submit" class="btn btn-xanh w-100 py-2 fw-semibold">Xác nhận đặt hàng</button>
+                    <a th:href="@{/gio-hang}" class="btn btn-link w-100 text-xanh">Quay lại giỏ hàng</a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:replace="~{fragments :: scripts}"></script>
+</body>
+</html>

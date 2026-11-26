@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Quản lý mặt hàng')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbarQuanLy}"></nav>
+<div class="container-fluid">
+    <div class="row">
+        <div th:replace="~{fragments :: sidebarQuanLy('mat-hang')}"></div>
+        <main class="col-md-10 p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold mb-0">Quản lý mặt hàng</h4>
+                <a th:href="@{/quan-ly/mat-hang/them}" class="btn btn-xanh"><i class="bi bi-plus-lg me-1"></i>Thêm mặt hàng</a>
+            </div>
+
+            <div class="alert alert-success alert-dismissible" th:if="${thongBao}">
+                <i class="bi bi-check-circle me-1"></i><span th:text="${thongBao}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <div class="alert alert-danger alert-dismissible" th:if="${loi}">
+                <i class="bi bi-exclamation-triangle me-1"></i><span th:text="${loi}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <div class="khung">
+                <form class="d-flex gap-2 mb-3" th:action="@{/quan-ly/mat-hang}" method="get" style="max-width: 480px;">
+                    <input class="form-control" name="tuKhoa" th:value="${tuKhoa}" placeholder="Tìm theo mã hoặc tên mặt hàng">
+                    <button class="btn btn-outline-secondary text-nowrap"><i class="bi bi-search"></i> Tìm</button>
+                </form>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                        <tr><th>Ảnh</th><th>Mã</th><th>Tên mặt hàng</th><th>Loại hàng</th><th>ĐVT</th>
+                            <th class="text-end">Giá bán</th><th class="text-center">Tồn kho</th><th>Trạng thái</th>
+                            <th class="text-center">Thao tác</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="mh : ${dsMatHang}" th:classappend="${mh.maMatHang == maMoi} ? 'dong-moi'">
+                            <td><img th:src="${mh.hinhAnh} + '?v=2'" class="anh-nho" alt=""></td>
+                            <td th:text="${mh.maMatHang}"></td>
+                            <td th:text="${mh.tenMatHang}"></td>
+                            <td th:text="${mh.loaiHang.tenLoaiHang}"></td>
+                            <td th:text="${mh.donViTinh}"></td>
+                            <td class="text-end" th:text="${#numbers.formatDecimal(mh.giaBan, 0, 'POINT', 0, 'COMMA')} + 'đ'"></td>
+                            <td class="text-center" th:text="${mh.soLuongTon}"></td>
+                            <td><span class="badge" th:classappend="${mh.trangThai == 'Còn hàng'} ? 'bg-success' : 'bg-secondary'"
+                                      th:text="${mh.trangThai}"></span></td>
+                            <td class="text-center">
+                                <button type="button" class="btn btn-sm btn-outline-danger nut-xoa"
+                                        th:data-ma="${mh.maMatHang}" th:data-ten="${mh.tenMatHang}">
+                                    <i class="bi bi-trash"></i> Xóa</button>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-muted small" th:text="'Tổng số: ' + ${#lists.size(dsMatHang)} + ' mặt hàng đang kinh doanh'"></div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Hop thoai xac nhan xoa -->
+<div class="modal fade" id="hopThoaiXoa" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" th:action="@{/quan-ly/mat-hang/xoa}" method="post">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-exclamation-triangle text-danger me-2"></i>Xác nhận xóa mặt hàng</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                Bạn có chắc chắn muốn xóa mặt hàng <b id="tenXoa"></b> (<span id="maXoaHienThi"></span>) khỏi danh sách kinh doanh?
+                <input type="hidden" name="maMH" id="maXoa">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-danger">Xác nhận</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script th:replace="~{fragments :: scripts}"></script>
+<script>
+    document.querySelectorAll('.nut-xoa').forEach(function (nut) {
+        nut.addEventListener('click', function () {
+            document.getElementById('maXoa').value = nut.dataset.ma;
+            document.getElementById('maXoaHienThi').textContent = nut.dataset.ma;
+            document.getElementById('tenXoa').textContent = nut.dataset.ten;
+            new bootstrap.Modal(document.getElementById('hopThoaiXoa')).show();
+        });
+    });
+</script>
+</body>
+</html>

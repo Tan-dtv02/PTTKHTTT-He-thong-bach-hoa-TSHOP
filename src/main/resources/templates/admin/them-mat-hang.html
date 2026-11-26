@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Thêm mặt hàng')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbarQuanLy}"></nav>
+<div class="container-fluid">
+    <div class="row">
+        <div th:replace="~{fragments :: sidebarQuanLy('them')}"></div>
+        <main class="col-md-10 p-4">
+            <h4 class="fw-bold mb-3">Thêm mặt hàng mới</h4>
+            <div class="alert alert-danger" th:if="${loiChung}" th:text="${loiChung}"></div>
+            <div class="alert alert-danger py-2" th:if="${loi != null}">
+                <i class="bi bi-exclamation-triangle me-1"></i>Dữ liệu nhập chưa hợp lệ, vui lòng kiểm tra các trường được đánh dấu.
+            </div>
+
+            <form class="khung" th:action="@{/quan-ly/mat-hang/them}" th:object="${form}" method="post" enctype="multipart/form-data">
+                <div class="row g-4">
+                    <div class="col-lg-8">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Tên mặt hàng <span class="text-danger">*</span></label>
+                                <input class="form-control" th:field="*{tenMatHang}"
+                                       th:classappend="${loi != null and loi.containsKey('tenMatHang')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${loi != null}" th:text="${loi['tenMatHang']}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Loại hàng <span class="text-danger">*</span></label>
+                                <select class="form-select" th:field="*{maLoaiHang}"
+                                        th:classappend="${loi != null and loi.containsKey('maLoaiHang')} ? 'is-invalid'">
+                                    <option value="">-- Chọn loại hàng --</option>
+                                    <option th:each="lh : ${dsLoaiHang}" th:value="${lh.maLoaiHang}" th:text="${lh.tenLoaiHang}"></option>
+                                </select>
+                                <div class="invalid-feedback" th:if="${loi != null}" th:text="${loi['maLoaiHang']}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Nhà cung cấp <span class="text-danger">*</span></label>
+                                <select class="form-select" th:field="*{maNCC}"
+                                        th:classappend="${loi != null and loi.containsKey('maNCC')} ? 'is-invalid'">
+                                    <option value="">-- Chọn nhà cung cấp --</option>
+                                    <option th:each="n : ${dsNCC}" th:value="${n.maNCC}" th:text="${n.tenNCC}"></option>
+                                </select>
+                                <div class="invalid-feedback" th:if="${loi != null}" th:text="${loi['maNCC']}"></div>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Đơn vị tính <span class="text-danger">*</span></label>
+                                <input class="form-control" th:field="*{donViTinh}" placeholder="Gói, Hộp, Chai..."
+                                       th:classappend="${loi != null and loi.containsKey('donViTinh')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${loi != null}" th:text="${loi['donViTinh']}"></div>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Giá nhập (đ)</label>
+                                <input class="form-control" th:field="*{giaNhap}"
+                                       th:classappend="${loi != null and loi.containsKey('giaNhap')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${loi != null}" th:text="${loi['giaNhap']}"></div>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Giá bán (đ) <span class="text-danger">*</span></label>
+                                <input class="form-control" th:field="*{giaBan}"
+                                       th:classappend="${loi != null and loi.containsKey('giaBan')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${loi != null}" th:text="${loi['giaBan']}"></div>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Số lượng tồn <span class="text-danger">*</span></label>
+                                <input class="form-control" th:field="*{soLuongTon}"
+                                       th:classappend="${loi != null and loi.containsKey('soLuongTon')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${loi != null}" th:text="${loi['soLuongTon']}"></div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Mô tả chi tiết</label>
+                                <textarea class="form-control" rows="4" th:field="*{moTa}"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <label class="form-label">Hình ảnh sản phẩm <span class="text-danger">*</span></label>
+                        <div class="border rounded-3 d-flex align-items-center justify-content-center bg-light mb-2"
+                             style="aspect-ratio: 1/1; overflow: hidden;">
+                            <img id="xemTruoc" class="w-100 h-100 d-none" style="object-fit: cover;" alt="">
+                            <span id="chuaChon" class="text-muted"><i class="bi bi-image fs-1 d-block text-center"></i>Chưa chọn ảnh</span>
+                        </div>
+                        <input type="file" name="fileAnh" id="fileAnh" accept="image/png,image/jpeg,image/webp" class="form-control"
+                               th:classappend="${loi != null and loi.containsKey('fileAnh')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:if="${loi != null}" th:text="${loi['fileAnh']}"></div>
+                        <div class="form-text">JPG, PNG hoặc WEBP, tối đa 2MB.</div>
+                    </div>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-end gap-2">
+                    <a th:href="@{/quan-ly/mat-hang}" class="btn btn-secondary px-4">Hủy</a>
+                    <button type="submit" class="btn btn-xanh px-4"><i class="bi bi-save me-1"></i>Lưu</button>
+                </div>
+            </form>
+        </main>
+    </div>
+</div>
+<script th:replace="~{fragments :: scripts}"></script>
+<script>
+    document.getElementById('fileAnh').addEventListener('change', function (e) {
+        var f = e.target.files[0];
+        if (!f) return;
+        var img = document.getElementById('xemTruoc');
+        img.src = URL.createObjectURL(f);
+        img.classList.remove('d-none');
+        document.getElementById('chuaChon').classList.add('d-none');
+    });
+</script>
+</body>
+</html>

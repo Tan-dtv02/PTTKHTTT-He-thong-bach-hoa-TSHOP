@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Thống kê doanh thu')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbarQuanLy}"></nav>
+<div class="container-fluid">
+    <div class="row">
+        <div th:replace="~{fragments :: sidebarQuanLy('bao-cao')}"></div>
+        <main class="col-md-10 p-4">
+            <h4 class="fw-bold mb-3">Thống kê doanh thu bán hàng</h4>
+
+            <form class="khung mb-3" th:action="@{/quan-ly/bao-cao}" method="get">
+                <input type="hidden" name="xem" value="1">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label">Từ ngày</label>
+                        <input type="date" name="tuNgay" class="form-control" th:value="${tuNgay}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Đến ngày</label>
+                        <input type="date" name="denNgay" class="form-control" th:value="${denNgay}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Kiểu lọc</label>
+                        <select name="kieuLoc" class="form-select">
+                            <option value="tat-ca" th:selected="${kieuLoc == 'tat-ca'}">Tất cả hóa đơn</option>
+                            <option value="ban-chay" th:selected="${kieuLoc == 'ban-chay'}">Mặt hàng bán chạy</option>
+                            <option value="khach-mua-nhieu" th:selected="${kieuLoc == 'khach-mua-nhieu'}">Khách mua nhiều</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-xanh w-100"><i class="bi bi-funnel me-1"></i>Xem báo cáo</button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="alert alert-danger" th:if="${loi}"><i class="bi bi-exclamation-triangle me-1"></i><span th:text="${loi}"></span></div>
+
+            <div th:if="${daXem}">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4"><div class="card the-so-lieu p-3">
+                        <div class="text-muted">Tổng doanh thu</div>
+                        <div class="so text-xanh" th:text="${#numbers.formatDecimal(tongDoanhThu, 0, 'POINT', 0, 'COMMA')} + 'đ'"></div>
+                        <div class="small text-muted" th:text="'Từ ' + ${#temporals.format(tuNgay, 'dd/MM/yyyy')} + ' đến ' + ${#temporals.format(denNgay, 'dd/MM/yyyy')}"></div>
+                    </div></div>
+                    <div class="col-md-4"><div class="card the-so-lieu p-3">
+                        <div class="text-muted">Số hóa đơn đã thanh toán</div>
+                        <div class="so" th:text="${soHoaDon}"></div>
+                        <div class="small text-muted">Chỉ tính hóa đơn "Đã thanh toán"</div>
+                    </div></div>
+                    <div class="col-md-4"><div class="card the-so-lieu p-3">
+                        <div class="text-muted">Số lượng sản phẩm bán ra</div>
+                        <div class="so" th:text="${tongSoLuong}"></div>
+                        <div class="small text-muted">Tổng số lượng trên các hóa đơn</div>
+                    </div></div>
+                </div>
+
+                <div class="alert alert-warning" th:if="${rong}">
+                    <i class="bi bi-info-circle me-1"></i>Không có dữ liệu doanh thu trong khoảng thời gian đã chọn.
+                </div>
+
+                <div class="khung" th:unless="${rong}">
+                    <!-- Tat ca hoa don -->
+                    <div th:if="${kieuLoc == 'tat-ca'}">
+                        <h6 class="fw-bold mb-3">Danh sách hóa đơn đã thanh toán</h6>
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light"><tr><th>STT</th><th>Mã hóa đơn</th><th>Ngày lập</th><th>Mã đơn hàng</th>
+                                <th>Khách hàng</th><th class="text-center">Số lượng SP</th><th class="text-end">Thành tiền</th></tr></thead>
+                            <tbody>
+                            <tr th:each="r, st : ${dsKetQua}">
+                                <td th:text="${st.count}"></td>
+                                <td th:text="${r['maHoaDon']}"></td>
+                                <td th:text="${r['ngayLap']}"></td>
+                                <td th:text="${r['maDonHang']}"></td>
+                                <td th:text="${r['hoTen']}"></td>
+                                <td class="text-center" th:text="${r['soLuong']}"></td>
+                                <td class="text-end" th:text="${#numbers.formatDecimal(r['thanhTien'], 0, 'POINT', 0, 'COMMA')} + 'đ'"></td>
+                            </tr>
+                            </tbody>
+                            <tfoot><tr><th colspan="6" class="text-end">Tổng doanh thu</th>
+                                <th class="text-end gia" th:text="${#numbers.formatDecimal(tongDoanhThu, 0, 'POINT', 0, 'COMMA')} + 'đ'"></th></tr></tfoot>
+                        </table>
+                    </div>
+                    <!-- Mat hang ban chay -->
+                    <div th:if="${kieuLoc == 'ban-chay'}">
+                        <h6 class="fw-bold mb-3">Mặt hàng bán chạy (sắp xếp theo số lượng bán giảm dần)</h6>
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light"><tr><th>Hạng</th><th>Mã</th><th>Tên mặt hàng</th><th>Loại hàng</th>
+                                <th class="text-center">Số lượng bán</th><th class="text-end">Doanh thu</th></tr></thead>
+                            <tbody>
+                            <tr th:each="r, st : ${dsKetQua}">
+                                <td><span class="badge" th:classappend="${st.count <= 3} ? 'bg-warning text-dark' : 'bg-light text-dark'"
+                                          th:text="${st.count}"></span></td>
+                                <td th:text="${r['maMatHang']}"></td>
+                                <td th:text="${r['tenMatHang']}"></td>
+                                <td th:text="${r['tenLoaiHang']}"></td>
+                                <td class="text-center" th:text="${r['soLuong']} + ' ' + ${r['donViTinh']}"></td>
+                                <td class="text-end" th:text="${#numbers.formatDecimal(r['thanhTien'], 0, 'POINT', 0, 'COMMA')} + 'đ'"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- Khach mua nhieu -->
+                    <div th:if="${kieuLoc == 'khach-mua-nhieu'}">
+                        <h6 class="fw-bold mb-3">Khách hàng mua nhiều (sắp xếp theo tổng chi tiêu giảm dần)</h6>
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light"><tr><th>Hạng</th><th>Mã KH</th><th>Họ tên</th><th>Số điện thoại</th>
+                                <th class="text-center">Số hóa đơn</th><th class="text-end">Tổng chi tiêu</th></tr></thead>
+                            <tbody>
+                            <tr th:each="r, st : ${dsKetQua}">
+                                <td><span class="badge" th:classappend="${st.count <= 3} ? 'bg-warning text-dark' : 'bg-light text-dark'"
+                                          th:text="${st.count}"></span></td>
+                                <td th:text="${r['maKhachHang']}"></td>
+                                <td th:text="${r['hoTen']}"></td>
+                                <td th:text="${r['soDienThoai']}"></td>
+                                <td class="text-center" th:text="${r['soHoaDon']}"></td>
+                                <td class="text-end" th:text="${#numbers.formatDecimal(r['thanhTien'], 0, 'POINT', 0, 'COMMA')} + 'đ'"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<script th:replace="~{fragments :: scripts}"></script>
+</body>
+</html>

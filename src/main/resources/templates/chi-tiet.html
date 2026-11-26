@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Chi tiết mặt hàng')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a class="text-xanh" th:href="@{/}">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a class="text-xanh" th:href="@{/loai/{ma}(ma=${mh.loaiHang.maLoaiHang})}"
+                                           th:text="${mh.loaiHang.tenLoaiHang}"></a></li>
+            <li class="breadcrumb-item active" th:text="${mh.tenMatHang}"></li>
+        </ol>
+    </nav>
+    <div class="khung">
+        <div class="row g-4">
+            <div class="col-md-5">
+                <img th:src="${mh.hinhAnh} + '?v=2'" class="img-fluid rounded-3 border" alt="">
+            </div>
+            <div class="col-md-7">
+                <h3 class="fw-bold" th:text="${mh.tenMatHang}">Tên</h3>
+                <div class="text-muted mb-3">
+                    Mã: <span th:text="${mh.maMatHang}"></span> · Loại: <span th:text="${mh.loaiHang.tenLoaiHang}"></span>
+                </div>
+                <div class="fs-2 gia mb-2" th:text="${#numbers.formatDecimal(mh.giaBan, 0, 'POINT', 0, 'COMMA')} + 'đ'"></div>
+                <table class="table table-sm w-auto mb-3">
+                    <tr><td class="text-muted pe-4">Đơn vị tính</td><td th:text="${mh.donViTinh}"></td></tr>
+                    <tr><td class="text-muted pe-4">Tồn kho</td><td th:text="${mh.soLuongTon}"></td></tr>
+                    <tr><td class="text-muted pe-4">Nhà cung cấp</td><td th:text="${mh.nhaCungCap.tenNCC}"></td></tr>
+                    <tr><td class="text-muted pe-4">Trạng thái</td>
+                        <td><span class="badge"
+                                  th:classappend="${mh.trangThai == 'Còn hàng'} ? 'bg-success' : 'bg-secondary'"
+                                  th:text="${mh.trangThai}"></span></td></tr>
+                </table>
+                <p th:text="${mh.moTa}"></p>
+
+                <div th:if="${mh.trangThai == 'Hết hàng'}" class="alert alert-secondary">
+                    <i class="bi bi-info-circle me-1"></i>Sản phẩm tạm hết hàng, vui lòng quay lại sau.
+                </div>
+                <div th:if="${mh.trangThai == 'Ngừng kinh doanh'}" class="alert alert-secondary">
+                    <i class="bi bi-info-circle me-1"></i>Sản phẩm đã ngừng kinh doanh.
+                </div>
+                <form th:if="${mh.trangThai == 'Còn hàng'}" th:action="@{/gio-hang/them}" method="post"
+                      class="d-flex gap-2 align-items-center">
+                    <input type="hidden" name="maMatHang" th:value="${mh.maMatHang}">
+                    <label class="text-muted">Số lượng</label>
+                    <input type="number" name="soLuong" value="1" min="1" class="form-control" style="width:90px">
+                    <button class="btn btn-xanh px-4" type="submit"><i class="bi bi-cart-plus me-1"></i>Thêm vào giỏ hàng</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:replace="~{fragments :: scripts}"></script>
+</body>
+</html>
